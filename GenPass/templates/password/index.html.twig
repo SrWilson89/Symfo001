@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Generador de Contraseñas{% endblock %}
+
+{% block body %}
+    <style>
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: sans-serif;
+            text-align: center;
+        }
+        .password-box {
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            word-wrap: break-word;
+            width: 80%;
+            max-width: 400px;
+        }
+        .title {
+            color: #333;
+        }
+        .button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+
+    <div class="container">
+        <h1 class="title">Generador de Contraseñas</h1>
+        <p>Tu contraseña generada es:</p>
+        <div class="password-box">
+            {{ password }}
+        </div>
+        <button id="generate-button" class="button">Generar Otra Contraseña</button>
+        <div id="loading-message" style="display: none; color: #555; margin-top: 10px;">Generando...</div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        // Este evento asegura que el script se ejecute solo cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', function() {
+            const button = document.getElementById('generate-button');
+            const loadingMessage = document.getElementById('loading-message');
+            const passwordBox = document.querySelector('.password-box');
+
+            if (button) { // Una buena práctica para evitar errores en caso de que el elemento no exista
+                button.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    
+                    // Muestra el mensaje de carga y oculta el botón
+                    button.style.display = 'none';
+                    loadingMessage.style.display = 'block';
+
+                    // Realiza una petición asíncrona a la nueva ruta para obtener solo la contraseña
+                    fetch('{{ path('app_password_generate') }}')
+                        .then(response => response.text())
+                        .then(newPassword => {
+                            // Actualiza la contraseña en la página
+                            passwordBox.textContent = newPassword;
+
+                            // Oculta el mensaje de carga y muestra de nuevo el botón
+                            loadingMessage.style.display = 'none';
+                            button.style.display = 'block';
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            loadingMessage.textContent = 'Hubo un error al generar la contraseña.';
+                            loadingMessage.style.color = 'red';
+                        });
+                });
+            }
+        });
+    </script>
+{% endblock %}

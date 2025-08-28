@@ -1,0 +1,11 @@
+https://symfony.com/
+en cdm encontrar donde esta el exe
+symfony check:requirements
+https://symfony.com/doc/current/setup.html
+
+
+https://getcomposer.org/
+
+https://twig.symfony.com/
+
+comprobar php en cmd= php -v
